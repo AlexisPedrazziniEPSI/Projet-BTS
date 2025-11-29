@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}ThéâtrePage{% endblock %}</title>
+        <link rel="icon" href="https://files.catbox.moe/vusdvi.svg">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        
+        <style>
+            body {
+                font-family: 'Poppins', sans-serif;
+                background: linear-gradient(135deg, #2c1810 0%, #8b0000 50%, #2c1810 100%);
+                background-attachment: fixed;
+                min-height: 100vh;
+                color: #f5f5dc;
+            }
+
+            body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 20px;
+                background: repeating-linear-gradient(
+                    90deg,
+                    #8b0000 0px,
+                    #8b0000 20px,
+                    #2c1810 20px,
+                    #2c1810 40px
+                );
+                z-index: 1000;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            }
+            
+            .navbar {
+                backdrop-filter: blur(10px);
+                background: rgba(139, 0, 0, 0.9) !important;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+                border-bottom: 3px solid #ffd700;
+                margin-top: 20px;
+                position: relative;
+                z-index: 1050;
+            }
+            
+            .navbar-brand {
+                display: flex;
+                align-items: center;
+                font-weight: 600;
+                font-size: 1.5rem;
+                color: #ffd700 !important;
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            }
+            
+            .logo-vousse {
+                width: 40px;
+                height: 40px;
+                margin-right: 12px;
+                filter: brightness(1.2) drop-shadow(0 0 10px #ffd700);
+                border: 2px solid #ffd700;
+                border-radius: 50%;
+                padding: 5px;
+                background: rgba(255, 215, 0, 0.1);
+            }
+            
+            .nav-link {
+                font-weight: 500;
+                transition: all 0.3s ease;
+                color: #f5f5dc !important;
+                position: relative;
+            }
+            
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: 0;
+                left: 50%;
+                background: #ffd700;
+                transition: all 0.3s ease;
+                transform: translateX(-50%);
+            }
+            
+            .nav-link:hover::after {
+                width: 100%;
+            }
+            
+            .nav-link:hover {
+                color: #ffd700 !important;
+                text-shadow: 0 0 10px #ffd700;
+            }
+            
+            .btn {
+                border-radius: 25px;
+                font-weight: 500;
+                transition: all 0.3s ease;
+                border: 2px solid transparent;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                position: relative;
+                overflow: hidden;
+            }
+            
+            .btn::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                transition: left 0.5s;
+            }
+            
+            .btn:hover::before {
+                left: 100%;
+            }
+            
+            .btn-success {
+                background: linear-gradient(45deg, #228b22, #32cd32);
+                border-color: #ffd700;
+                box-shadow: 0 0 20px rgba(50, 205, 50, 0.3);
+            }
+            
+            .btn-danger {
+                background: linear-gradient(45deg, #8b0000, #dc143c);
+                border-color: #ffd700;
+                box-shadow: 0 0 20px rgba(220, 20, 60, 0.3);
+            }
+            
+            .btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+            }
+            
+            main {
+                min-height: calc(100vh - 96px);
+                margin-top: 20px;
+            }
+            
+            .card {
+                border: 2px solid #ffd700;
+                border-radius: 15px;
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+                backdrop-filter: blur(10px);
+                background: linear-gradient(135deg, rgba(139, 0, 0, 0.8) 0%, rgba(44, 24, 16, 0.9) 100%);
+                transition: all 0.3s ease;
+                color: #f5f5dc;
+                position: relative;
+                overflow: hidden;
+            }
+            
+            .card::before {
+                content: '';
+                position: absolute;
+                top: -2px;
+                left: -2px;
+                right: -2px;
+                bottom: -2px;
+                background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+                border-radius: 15px;
+                z-index: -1;
+                animation: borderGlow 3s ease-in-out infinite alternate;
+            }
+            
+            @keyframes borderGlow {
+                0% { opacity: 0.5; }
+                100% { opacity: 1; }
+            }
+            
+            .card:hover {
+                transform: translateY(-10px) scale(1.02);
+                box-shadow: 0 25px 50px rgba(255, 215, 0, 0.4);
+            }
+            
+            .hero-section {
+                background: linear-gradient(135deg, rgba(139, 0, 0, 0.9) 0%, rgba(44, 24, 16, 0.9) 100%);
+                color: #f5f5dc;
+                padding: 100px 0;
+                text-align: center;
+                position: relative;
+                overflow: hidden;
+                border-bottom: 5px solid #ffd700;
+            }
+
+            .hero-section::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -10%;
+                width: 25%;
+                height: 100%;
+                background: linear-gradient(
+                    45deg,
+                    #8b0000,
+                    #a0001a,
+                    #8b0000
+                );
+                transform: skewX(-15deg);
+                box-shadow: 10px 0 20px rgba(0, 0, 0, 0.5);
+            }
+            
+            .hero-section::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                right: -10%;
+                width: 25%;
+                height: 100%;
+                background: linear-gradient(
+                    -45deg,
+                    #8b0000,
+                    #a0001a,
+                    #8b0000
+                );
+                transform: skewX(15deg);
+                box-shadow: -10px 0 20px rgba(0, 0, 0, 0.5);
+            }
+            
+            .hero-content {
+                position: relative;
+                z-index: 2;
+            }
+            
+            .hero-logo {
+                width: 120px;
+                height: 120px;
+                margin: 0 auto 30px;
+                filter: drop-shadow(0 10px 30px rgba(255, 215, 0, 0.5));
+                animation: spotlight 4s ease-in-out infinite;
+                border: 3px solid #ffd700;
+                border-radius: 50%;
+                padding: 10px;
+                background: radial-gradient(circle, rgba(255, 215, 0, 0.2) 0%, transparent 70%);
+            }
+            
+            @keyframes spotlight {
+                0%, 100% { 
+                    transform: translateY(0px);
+                    box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+                }
+                50% { 
+                    transform: translateY(-15px);
+                    box-shadow: 0 0 50px rgba(255, 215, 0, 0.8);
+                }
+            }
+            
+            .features-section {
+                padding: 80px 0;
+                background: rgba(0, 0, 0, 0.2);
+            }
+            
+            .feature-card {
+                text-align: center;
+                padding: 40px 20px;
+                height: 100%;
+            }
+            
+            .feature-icon {
+                width: 80px;
+                height: 80px;
+                margin: 0 auto 20px;
+                background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #8b0000;
+                font-size: 2rem;
+                box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+                border: 3px solid #8b0000;
+                position: relative;
+            }
+            
+            .feature-icon::before {
+                content: '';
+                position: absolute;
+                inset: -5px;
+                border-radius: 50%;
+                background: linear-gradient(45deg, #ffd700, transparent, #ffd700);
+                z-index: -1;
+                animation: iconRotate 6s linear infinite;
+            }
+            
+            @keyframes iconRotate {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+
+            .dropdown-menu {
+                background: rgba(139, 0, 0, 0.95) !important;
+                border: 2px solid #ffd700 !important;
+                backdrop-filter: blur(10px);
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5) !important;
+                z-index: 9999 !important;
+            }
+            
+            .dropdown-item {
+                color: #f5f5dc !important;
+                border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            }
+            
+            .dropdown-item:hover {
+                background: rgba(255, 215, 0, 0.2) !important;
+                color: #ffd700 !important;
+            }
+            
+            .dropdown-header {
+                color: #ffd700 !important;
+                border-bottom: 2px solid #ffd700 !important;
+            }
+            
+            .toast-container {
+                z-index: 10000 !important;
+            }
+            
+            .toast {
+                border-radius: 15px;
+                border: 2px solid #ffd700 !important;
+                background: linear-gradient(135deg, rgba(139, 0, 0, 0.95) 0%, rgba(44, 24, 16, 0.95) 100%) !important;
+                backdrop-filter: blur(10px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+                color: #f5f5dc !important;
+            }
+            
+            .badge {
+                background: linear-gradient(45deg, #ffd700, #ffed4e) !important;
+                color: #8b0000 !important;
+                font-weight: bold;
+                text-shadow: none;
+                border: 1px solid #8b0000;
+            }
+
+            h1, h2, h3, h4, h5, h6 {
+                color: #ffd700;
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            }
+            
+            .display-3, .display-4, .display-5 {
+                font-weight: bold;
+                text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            }
+
+            .spotlight {
+                position: relative;
+            }
+            
+            .spotlight::before {
+                content: '';
+                position: absolute;
+                top: -20px;
+                left: -20px;
+                right: -20px;
+                bottom: -20px;
+                background: radial-gradient(ellipse at center, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+                border-radius: 50%;
+                z-index: -1;
+                animation: spotlightPulse 3s ease-in-out infinite;
+            }
+            
+            @keyframes spotlightPulse {
+                0%, 100% { opacity: 0.3; }
+                50% { opacity: 0.7; }
+            }
+            
+            .navbar .dropdown {
+                position: static;
+            }
+            
+            .navbar .dropdown-menu {
+                position: absolute !important;
+                top: 100% !important;
+                right: 0 !important;
+                left: auto !important;
+                background: rgba(139, 0, 0, 0.98) !important;
+                border: 2px solid #ffd700 !important;
+                backdrop-filter: blur(15px);
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6) !important;
+                z-index: 9999 !important;
+                margin-top: 10px !important;
+                border-radius: 15px !important;
+                min-width: 350px;
+                max-height: 400px;
+                overflow-y: auto;
+            }
+            
+            .navbar .dropdown-menu::before {
+                content: '';
+                position: absolute;
+                top: -8px;
+                right: 20px;
+                width: 0;
+                height: 0;
+                border-left: 8px solid transparent;
+                border-right: 8px solid transparent;
+                border-bottom: 8px solid #ffd700;
+            }
+            
+            .navbar .dropdown-menu::after {
+                content: '';
+                position: absolute;
+                top: -6px;
+                right: 21px;
+                width: 0;
+                height: 0;
+                border-left: 7px solid transparent;
+                border-right: 7px solid transparent;
+                border-bottom: 7px solid rgba(139, 0, 0, 0.98);
+            }
+            
+            .btn-outline-light {
+                border: 2px solid #ffd700 !important;
+                color: #ffd700 !important;
+                background: transparent !important;
+                position: relative;
+                z-index: 1051;
+            }
+            
+            .btn-outline-light:hover {
+                background: rgba(255, 215, 0, 0.2) !important;
+                border-color: #ffd700 !important;
+                color: #ffd700 !important;
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.4) !important;
+            }
+            
+            .dropdown-item {
+                color: #f5f5dc !important;
+                border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+                padding: 12px 20px !important;
+                transition: all 0.3s ease;
+            }
+            
+            .dropdown-item:hover {
+                background: rgba(255, 215, 0, 0.25) !important;
+                color: #ffd700 !important;
+                transform: translateX(5px);
+            }
+            
+            .dropdown-header {
+                color: #ffd700 !important;
+                border-bottom: 2px solid #ffd700 !important;
+                font-weight: bold;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                padding: 15px 20px 10px !important;
+            }
+            
+            .dropdown-divider {
+                border-color: #ffd700 !important;
+                opacity: 0.5;
+            }
+
+            .badge.bg-danger {
+                background: linear-gradient(45deg, #ffd700, #ffed4e) !important;
+                color: #8b0000 !important;
+                font-weight: bold;
+                border: 1px solid #8b0000;
+                font-size: 0.7rem;
+                min-width: 18px;
+                height: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .position-absolute.badge {
+                top: -8px !important;
+                right: -8px !important;
+            }
+            
+            .toast-container {
+                z-index: 10000 !important;
+                position: fixed !important;
+            }
+            
+            .toast {
+                border-radius: 15px;
+                border: 2px solid #ffd700 !important;
+                background: linear-gradient(135deg, rgba(139, 0, 0, 0.98) 0%, rgba(44, 24, 16, 0.98) 100%) !important;
+                backdrop-filter: blur(15px);
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+                color: #f5f5dc !important;
+            }
+            
+            .toast-body {
+                color: #f5f5dc !important;
+            }
+            
+            .btn-close-white {
+                filter: brightness(0) invert(1) sepia(1) saturate(10000%) hue-rotate(45deg);
+            }
+            
+            .navbar-nav .dropdown {
+                position: relative;
+            }
+            
+            .navbar-nav .nav-item:last-child {
+                margin-right: 0;
+            }
+            
+        </style>
+        
+        {% block stylesheets %}{% endblock %}
+    </head>
+    <body>
+        {% if app.user %}
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <div class="container">
+                    <a class="navbar-brand" href="{{ path('home') }}">
+                        <img src="https://files.catbox.moe/vusdvi.svg" alt="Francis Vousse" class="logo-vousse">
+                        <i class="fas fa-theater-masks me-2"></i>
+                        Théâtre Francis Vousse
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('planning') }}">
+                                    <i class="fas fa-calendar-alt me-1"></i>
+                                    Plannings
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('messagerie_index') }}" id="messagerie-link">
+                                    <i class="fas fa-comments me-1"></i>
+                                    Messagerie
+                                    <span class="badge bg-danger rounded-pill ms-1 d-none" id="messages-badge">0</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item dropdown me-3">
+                                <button class="btn btn-outline-light position-relative" type="button" id="notificationsDropdown" data-bs-toggle="dropdown">
+                                    <i class="fas fa-bell"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notifications-badge">0</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" style="width: 350px; max-height: 400px; overflow-y: auto;" id="notifications-list">
+                                    <li class="dropdown-header d-flex justify-content-between align-items-center">
+                                        <span><i class="fas fa-bell me-2"></i>Notifications</span>
+                                        <button class="btn btn-sm btn-outline-secondary" id="mark-all-read">
+                                            <i class="fas fa-check-double"></i>
+                                        </button>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li class="text-center text-muted p-3" id="no-notifications">
+                                        <i class="fas fa-inbox me-2"></i>Aucune notification
+                                    </li>
+                                </ul>
+                            </li>
+                            
+                            <li class="nav-item">
+                                <a href="{{ path('profil') }}" class="btn btn-success me-2">
+                                    <i class="fas fa-user"></i> {{ app.user.userIdentifier }}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ path('logout') }}" class="btn btn-danger">
+                                    <i class="fas fa-sign-out-alt"></i> Se déconnecter
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        {% endif %}
+
+        <main>
+            {% block body %}{% endblock %}
+        </main>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        
+        {% if app.user %}
+        <script>
+        (function() {
+            const userId = {{ app.user.id }};
+            let eventSource = null;
+            let reconnectAttempts = 0;
+            
+            const elements = {
+                messagesBadge: document.getElementById('messages-badge'),
+                notificationsBadge: document.getElementById('notifications-badge'),
+                notificationsList: document.getElementById('notifications-list')
+            };
+
+            // Connexion SSE avec reconnexion automatique
+            function connectSSE() {
+                eventSource?.close();
+                
+                eventSource = new EventSource(`/sse/events/${userId}`);
+                
+                eventSource.onopen = () => {
+                    reconnectAttempts = 0;
+                };
+                
+                eventSource.addEventListener('message', (e) => {
+                    const data = JSON.parse(e.data);
+                    showToast('Nouveau message', `De ${data.expediteur_email}`, 'primary');
+                });
+                
+                eventSource.addEventListener('notification', (e) => {
+                    const data = JSON.parse(e.data);
+                    addNotification(data);
+                    showToast(data.titre, data.message, 'info');
+                });
+                
+                eventSource.addEventListener('counters', (e) => {
+                    const data = JSON.parse(e.data);
+                    updateBadge(elements.messagesBadge, data.messages_non_lus);
+                    updateBadge(elements.notificationsBadge, data.notifications_non_lues);
+                });
+                
+                eventSource.onerror = () => {
+                    if (reconnectAttempts < 3) {
+                        reconnectAttempts++;
+                        setTimeout(connectSSE, 5000 * reconnectAttempts);
+                    }
+                };
+            }
+            
+            // Met à jour les badges de notification
+            function updateBadge(badge, count) {
+                if (!badge) return;
+                badge.textContent = count;
+                badge.classList.toggle('d-none', count === 0);
+            }
+            
+            // Ajoute une notification à la liste
+            function addNotification(notif) {
+                if (!elements.notificationsList) return;
+                
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <a class="dropdown-item bg-light" href="${notif.lien || '#'}">
+                        <div class="d-flex">
+                            <i class="fas fa-${notif.type === 'message' ? 'comment' : 'bell'} text-primary me-2"></i>
+                            <div>
+                                <div class="fw-bold">${notif.titre}</div>
+                                <small class="text-muted">${notif.message}</small>
+                            </div>
+                        </div>
+                    </a>
+                `;
+                
+                const divider = elements.notificationsList.querySelector('.dropdown-divider');
+                divider?.parentNode.insertBefore(li, divider.nextSibling);
+            }
+            
+            // Affiche un "toast" (notification temporaire, généralement une petite boite de texte en bas à droite)
+            function showToast(title, message, type) {
+                const container = document.getElementById('toast-container') || (() => {
+                    const div = document.createElement('div');
+                    div.id = 'toast-container';
+                    div.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+                    document.body.appendChild(div);
+                    return div;
+                })();
+                
+                const toast = document.createElement('div');
+                toast.className = `toast align-items-center text-bg-${type}`;
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body"><strong>${title}</strong><br>${message}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                `;
+                
+                container.appendChild(toast);
+                new bootstrap.Toast(toast).show();
+                toast.addEventListener('hidden.bs.toast', () => toast.remove());
+            }
+            
+            connectSSE();
+            window.addEventListener('beforeunload', () => eventSource?.close());
+        })();
+        </script>
+        {% endif %}
+    </body>
+</html>

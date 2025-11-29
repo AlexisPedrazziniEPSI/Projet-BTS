@@ -1,0 +1,143 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}🎬 {{ planning[0].spectacle.titre ?? 'Spectacle' }} - ThéâtrePage{% endblock %}
+
+{% block stylesheets %}
+<style>
+.planning-detail-hero {
+    background: linear-gradient(135deg, rgba(139, 0, 0, 0.9) 0%, rgba(44, 24, 16, 0.9) 100%);
+    color: #f5f5dc;
+    padding: 100px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 5px solid #ffd700;
+}
+
+.planning-detail-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -10%;
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(45deg, #8b0000, #a0001a, #8b0000);
+    transform: skewX(-15deg);
+    box-shadow: 10px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.planning-detail-hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -10%;
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(-45deg, #8b0000, #a0001a, #8b0000);
+    transform: skewX(15deg);
+    box-shadow: -10px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.planning-detail-hero-content {
+    position: relative;
+    z-index: 2;
+}
+</style>
+{% endblock %}
+
+{% block body %}
+    <div class="planning-detail-hero">
+        <div class="container planning-detail-hero-content">
+            <h1 class="display-4 fw-bold mb-4">🎬 {{ planning[0].spectacle.titre ?? 'Détails du Spectacle' }}</h1>
+            <p class="lead">Toutes les informations sur cette représentation</p>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card spotlight mb-4">
+                    <div class="card-header text-center" style="background: linear-gradient(45deg, #ffd700, #ffed4e); color: #8b0000;">
+                        <h2 class="mb-0 fw-bold">
+                            <i class="fas fa-star me-2"></i>
+                            {{ planning[0].spectacle.titre ?? 'Spectacle Mystère' }}
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="row mb-4">
+                                    <div class="col-sm-3"><strong class="text-warning">📍 Lieu :</strong></div>
+                                    <div class="col-sm-9">
+                                        <span class="badge bg-warning text-dark fs-6">
+                                            {{ planning[0].theatre.nom ?? 'Lieu à confirmer' }}
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-4">
+                                    <div class="col-sm-3"><strong class="text-warning">📅 Date :</strong></div>
+                                    <div class="col-sm-9">
+                                        <span class="badge bg-warning text-dark fs-6">
+                                            {{ planning[0].dateHeure|date('d/m/Y H:i') }}
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-4">
+                                    <div class="col-sm-3"><strong class="text-warning">👥 Places :</strong></div>
+                                    <div class="col-sm-9">
+                                        <span class="badge bg-info fs-6">
+                                            {{ planning[0].nombrePlaces ?? 'Places TBD' }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {% if planning[0].saison %}
+                                    <div class="row mb-4">
+                                        <div class="col-sm-3"><strong class="text-warning">📜 Saison :</strong></div>
+                                        <div class="col-sm-9">
+                                            <span class="badge bg-info fs-6">{{ planning[0].saison.anneeDebut }} - {{ planning[0].saison.anneeFin }}</span>
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                <div class="row mb-4">
+                                    <div class="col-sm-3"><strong class="text-warning">Type :</strong></div>
+                                    <div class="col-sm-9">
+                                        <span class="badge bg-info fs-6">
+                                            {{ planning[0].spectacle.style ?? 'Places TBD' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="border rounded p-4" style="background: rgba(255, 215, 0, 0.1); border-color: #ffd700 !important;">
+                                    <h5 class="text-warning mb-3">🎪 Actions Rapides</h5>
+                                    
+                                    <div class="d-grid gap-3">
+                                        <a href="{{ path('planning_offre_covoiturage', {'id': planning[0].idPlanification}) }}" class="btn btn-success">
+                                            <i class="fas fa-car me-2"></i>
+                                            Voir les Covoiturages
+                                        </a>
+                                        
+                                        <a href="{{ path('planning_offre_covoiturage_creer', {'id': planning[0].idPlanification}) }}" class="btn btn-primary">
+                                            <i class="fas fa-plus-circle me-2"></i>
+                                            Proposer un Covoiturage
+                                        </a>
+                                        
+                                        <a href="{{ path('planning') }}" class="btn btn-outline-warning">
+                                            <i class="fas fa-arrow-left me-2"></i>
+                                            Retour au Programme
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

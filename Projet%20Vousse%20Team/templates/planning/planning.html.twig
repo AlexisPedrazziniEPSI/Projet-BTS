@@ -1,0 +1,210 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}🎭 Plannings - ThéâtrePage{% endblock %}
+
+{% block stylesheets %}
+<style>
+.planning-hero {
+    background: linear-gradient(135deg, rgba(139, 0, 0, 0.9) 0%, rgba(44, 24, 16, 0.9) 100%);
+    color: #f5f5dc;
+    padding: 100px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 5px solid #ffd700;
+}
+
+.planning-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -10%;
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(45deg, #8b0000, #a0001a, #8b0000);
+    transform: skewX(-15deg);
+    box-shadow: 10px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.planning-hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -10%;
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(-45deg, #8b0000, #a0001a, #8b0000);
+    transform: skewX(15deg);
+    box-shadow: -10px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.planning-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.planning-table {
+    background: linear-gradient(135deg, rgba(139, 0, 0, 0.8) 0%, rgba(44, 24, 16, 0.9) 100%);
+    border: 2px solid #ffd700;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    color: #f5f5dc;
+    overflow: hidden;
+}
+
+.planning-table thead th {
+    background: linear-gradient(45deg, #ffd700, #ffed4e);
+    color: #8b0000;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: none;
+    padding: 20px 15px;
+}
+
+.planning-table tbody td {
+    border-color: rgba(255, 215, 0, 0.3);
+    padding: 15px;
+    vertical-align: middle;
+}
+
+.planning-table tbody tr {
+    transition: all 0.3s ease;
+}
+
+.planning-table tbody tr:hover {
+    background: rgba(255, 215, 0, 0.1);
+    transform: scale(1.01);
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+}
+
+.planning-spectacle-link {
+    color: #ffd700;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.planning-spectacle-link:hover {
+    color: #ffed4e;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.planning-style-badge {
+    background: linear-gradient(45deg, #8b0000, #dc143c);
+    color: #ffd700;
+    border: 1px solid #ffd700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+.planning-empty-state {
+    background: rgba(255, 215, 0, 0.1);
+    border: 2px solid #ffd700;
+    border-radius: 20px;
+    padding: 60px 40px;
+    text-align: center;
+}
+</style>
+{% endblock %}
+
+{% block body %}
+    {% if not app.user %}
+        <div class="planning-hero">
+            <div class="container planning-hero-content">
+                <h1 class="display-4 fw-bold mb-4">🔒 Accès Réservé</h1>
+                <p class="lead mb-5">Cette partie du théâtre est réservée aux membres de la troupe</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{{ path('login') }}" class="btn btn-light btn-lg">🎪 Se connecter</a>
+                    <a href="{{ path('create_account') }}" class="btn btn-outline-light btn-lg">🎭 Rejoindre</a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="planning-hero">
+            <div class="container planning-hero-content">
+                <h1 class="display-4 fw-bold mb-4">🎬 Programme des Représentations</h1>
+                <p class="lead mb-3">Découvrez tous les spectacles et événements à venir</p>
+            </div>
+        </div>
+
+        <div class="container mt-5">
+            {% if planning is not empty %}
+                <div class="table-responsive">
+                    <table class="table planning-table">
+                        <thead>
+                        <tr>
+                            <th>📅 Date & Heure</th>
+                            <th>🎭 Spectacle</th>
+                            <th>🏛️ Théâtre</th>
+                            <th>👥 Places</th>
+                            <th>📆 Saison</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for planif in planning %}
+                            <tr>
+                                <td>{{ planif.dateHeure|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    <strong>
+                                        <a href="{{ path('planning_id', {'id': planif.idPlanification}) }}" class="planning-spectacle-link">
+                                            {{ planif.spectacle.titre }}
+                                        </a>
+                                    </strong><br>
+                                    <small>
+                                        <span class="planning-style-badge">
+                                            {% if planif.spectacle.style == 'Appel_a_Participation' %}
+                                                <i class="fas fa-bullhorn me-1"></i> Appel à Participation
+                                            {% elseif planif.spectacle.style == 'Theatre' %}
+                                                <i class="fas fa-theater-masks me-1"></i> Théâtre
+                                            {% elseif planif.spectacle.style == 'Danse' %}
+                                                <i class="fas fa-user-friends me-1"></i> Danse
+                                            {% elseif planif.spectacle.style == 'Creation' %}
+                                                <i class="fas fa-palette me-1"></i> Création
+                                            {% elseif planif.spectacle.style == 'Projection' %}
+                                                <i class="fas fa-film me-1"></i> Projection
+                                            {% else %}
+                                                <i class="fas fa-star me-1"></i> {{ planif.spectacle.style }}
+                                            {% endif %}
+                                        </span>
+                                        - {{ planif.spectacle.duree }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <strong class="text-warning">{{ planif.theatre.nom }}</strong><br>
+                                    <small class="text-muted">{{ planif.theatre.adresse }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info fs-6">{{ planif.nombrePlaces }}</span>
+                                </td>
+                                <td>
+                                    <span class="text-warning">{{ planif.saison.anneeDebut }} - {{ planif.saison.anneeFin }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="planning-empty-state">
+                            <i class="fas fa-theater-masks fa-4x text-warning mb-4"></i>
+                            <h3 class="fw-bold mb-3 text-warning">🎭 Aucun planning trouvé</h3>
+                            <p class="lead text-muted mb-4">
+                                La saison n'a pas encore commencé. Les prochains spectacles seront bientôt annoncés !
+                            </p>
+                            <div class="d-flex justify-content-center gap-3">
+                                <a href="{{ path('home') }}" class="btn btn-outline-warning">
+                                    <i class="fas fa-home me-2"></i>Retour à l'accueil
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

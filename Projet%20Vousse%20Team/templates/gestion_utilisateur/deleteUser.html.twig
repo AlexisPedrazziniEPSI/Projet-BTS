@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Utilisateurs{% endblock %}
+
+{% block body %}
+    {% if app.user %}
+        <div class="d-flex justify-content-center align-items-center min-vh-100">
+            <div class="card shadow-lg border-0 rounded-4" style="max-width: 600px; width: 100%;">
+                <div class="card-body text-center p-4">
+                    <h1 class="card-title mb-4 fw-bold text-primary">Suppression de compte</h1>
+                    <h2 class="card-title mb-4 fw-bold text-primary">ÉCRIVEZ "SUPPRIMER MON COMPTE" POUR SUPPRIMER VOTRE COMPTE</h2>
+                    {{ form_start(form, {'attr': {'data-turbo': 'false'}}) }}
+                    <div class="mb-3">
+                        <input type="text" name="confirmation" class="form-control" placeholder="SUPPRIMER MON COMPTE" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Supprimer mon compte</button>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

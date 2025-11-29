@@ -1,0 +1,183 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}🚗 Détail Voyage - ThéâtrePage{% endblock %}
+
+{% block body %}
+<div class="hero-section">
+    <div class="container hero-content">
+        <h1 class="display-4 fw-bold mb-4">🚗 Détails du Voyage</h1>
+        <p class="lead">Informations complètes sur ce covoiturage</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card spotlight">
+                <div class="card-header text-center" style="background: linear-gradient(45deg, #ffd700, #ffed4e); color: #8b0000;">
+                    <h2 class="mb-0 fw-bold">
+                        {% if offreCovoiturage.vehicule == 'a pied' %}
+                            <i class="fas fa-walking me-2"></i>🚶 Balade en Troupe
+                        {% else %}
+                            <i class="fas fa-car me-2"></i>🚗 Voyage en Carrosse
+                        {% endif %}
+                    </h2>
+                    <a href="{{ path('planning_offre_covoiturage', {'id': planningId}) }}" class="btn btn-outline-dark btn-sm mt-2">
+                        <i class="fas fa-arrow-left me-1"></i>Retour aux voyages
+                    </a>
+                </div>
+                
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h5 class="text-warning mb-4">ℹ️ INFORMATIONS DU VOYAGE</h5>
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong class="text-warning">🎭 Organisateur :</strong></div>
+                                <div class="col-sm-8">
+                                    <i class="fas fa-user-circle me-2 text-warning"></i>
+                                    {{ offreCovoiturage.userID.email }}
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong class="text-warning">📍 Point de RDV :</strong></div>
+                                <div class="col-sm-8">
+                                    <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                                    {{ offreCovoiturage.lieuDeRendezVous }}
+                                </div>
+                            </div>
+                            
+                            {% if offreCovoiturage.vehicule != 'a pied' %}
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong class="text-warning">🚗 Carrosse :</strong></div>
+                                <div class="col-sm-8">
+                                    <i class="fas fa-car me-2 text-primary"></i>
+                                    {{ offreCovoiturage.vehicule }}
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong class="text-warning">💰 Participation :</strong></div>
+                                <div class="col-sm-8">
+                                    <span class="badge bg-success fs-6">
+                                        <i class="fas fa-euro-sign me-1"></i>
+                                        {{ offreCovoiturage.prix }}€
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-4">
+                                <div class="col-sm-4"><strong class="text-warning">👥 Places :</strong></div>
+                                <div class="col-sm-8">
+                                    <span class="badge bg-info fs-6">
+                                        {{ offreCovoiturage.nombrePlacesRestantes }} / {{ offreCovoiturage.nombreDePlaces }} 
+                                        disponibles
+                                    </span>
+                                    {% if offreCovoiturage.complet %}
+                                        <span class="badge bg-danger ms-2">COMPLET</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {% if offreCovoiturage.tags is not empty %}
+                                <h6 class="text-warning mb-3">🏷️ ÉTIQUETTES</h6>
+                                <div class="mb-4">
+                                    {% for tag in offreCovoiturage.tags %}
+                                        <span class="badge bg-secondary me-1 mb-1">{{ tag.nom }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="border rounded p-4" style="background: rgba(255, 215, 0, 0.1); border-color: #ffd700 !important;">
+                                <h5 class="text-warning mb-3">🎪 ACTIONS</h5>
+                                
+                                {% if offreCovoiturage.userID == app.user %}
+                                    <div class="alert alert-info" style="background: rgba(255, 215, 0, 0.2); border-color: #ffd700; color: #f5f5dc;">
+                                        <i class="fas fa-crown me-2"></i>
+                                        Vous êtes l'organisateur de ce voyage
+                                    </div>
+                                {% elseif offreCovoiturage.passagers.contains(app.user) %}
+                                    <div class="alert alert-success mb-3" style="background: rgba(40, 167, 69, 0.2); border-color: #28a745; color: #f5f5dc;">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        Vous participez à ce voyage
+                                    </div>
+                                    <form method="post" action="{{ path('quitter_covoiturage', {'id': planningId, 'offreId': offreCovoiturage.id}) }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm w-100 mb-3" 
+                                                onclick="return confirm('Êtes-vous sûr de vouloir quitter ce voyage ?')">
+                                            <i class="fas fa-sign-out-alt me-2"></i>
+                                            Quitter le voyage
+                                        </button>
+                                    </form>
+                                {% elseif offreCovoiturage.hasPlacesDisponibles %}
+                                    <form method="post" action="{{ path('rejoindre_covoiturage', {'id': planningId, 'offreId': offreCovoiturage.id}) }}">
+                                        <button type="submit" class="btn btn-success w-100 mb-3">
+                                            <i class="fas fa-plus-circle me-2"></i>
+                                            Rejoindre ({{ offreCovoiturage.prix }}€)
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <div class="alert alert-warning" style="background: rgba(255, 193, 7, 0.2); border-color: #ffc107; color: #f5f5dc;">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        Voyage complet
+                                    </div>
+                                {% endif %}
+                                
+                                {% if offreCovoiturage.userID != app.user %}
+                                    <a href="{{ path('messagerie_conversation', {'id': offreCovoiturage.userID.id}) }}" 
+                                       class="btn btn-outline-primary w-100">
+                                        <i class="fas fa-comment me-2"></i>
+                                        Contacter l'organisateur
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if offreCovoiturage.passagers is not empty %}
+                <div class="card-footer" style="background: rgba(255, 215, 0, 0.1);">
+                    <h5 class="text-warning mb-3">
+                        <i class="fas fa-users me-2"></i>
+                        COMPAGNONS DE VOYAGE ({{ offreCovoiturage.passagers|length }})
+                    </h5>
+                    <div class="row">
+                        {% for passager in offreCovoiturage.passagers %}
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center p-3 border rounded" style="background: rgba(139, 0, 0, 0.1); border-color: #ffd700 !important;">
+                                    <div class="avatar-circle bg-warning text-dark me-3">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <strong>{{ passager.email }}</strong>
+                                        {% if passager == app.user %}
+                                            <span class="badge bg-primary ms-2">👑 Vous</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    border: 2px solid #8b0000;
+}
+</style>
+{% endblock %}

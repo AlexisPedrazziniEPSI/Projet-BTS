@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Log in!{% endblock %}
+
+{% block body %}
+
+    <div class="d-flex justify-content-center align-items-center min-vh-100">
+        <div class="card shadow-lg border-0 rounded-4" style="max-width: 600px; width: 100%;">
+            <div class="card-body text-center p-4">
+                {# titre stylisé #}
+                <h1 class="card-title mb-4 fw-bold text-primary">Changer votre mot de passe</h1>
+                {# liste des infos utilisateur #}
+                {{ form_start(form) }}
+                <div class="mb-4">
+                    {{ form_label(form.email, 'email', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
+                </div>
+                <div class="mb-4">
+                    {{ form_label(form.password, 'Mot de Passe', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.password, {'attr': {'class': 'form-control'}}) }}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="confirm_pwd">Confirmer le nouveau mot de passe</label>
+                    <input class="form-control" type="password" id="confirm_pwd">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                {{ form_end(form) }}
+            </div>
+            <script>
+                let pwd = document.getElementById('mdp_oublier_password')
+                let confirmPwd = document.getElementById('confirm_pwd')
+
+                if (pwd && confirmPwd) {
+                    pwd.addEventListener('input', function () {
+                        if (pwd.value !== confirmPwd.value) {
+                            confirmPwd.setCustomValidity('Les mots de passe ne correspondent pas')
+                        } else {
+                            confirmPwd.setCustomValidity('')
+                        }
+                    })
+                    confirmPwd.addEventListener('input', function () {
+                        if (pwd.value !== confirmPwd.value) {
+                            confirmPwd.setCustomValidity('Les mots de passe ne correspondent pas')
+                        } else {
+                            confirmPwd.setCustomValidity('')
+                        }
+                    })
+                }
+            </script>
+        </div>
+    </div>
+{% endblock %}

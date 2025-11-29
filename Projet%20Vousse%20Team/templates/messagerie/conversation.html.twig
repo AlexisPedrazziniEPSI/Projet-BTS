@@ -1,0 +1,531 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}🎭 Conversation avec {{ contact.email }} - ThéâtrePage{% endblock %}
+
+{% block stylesheets %}
+<style>
+.conversation-hero {
+    background: linear-gradient(135deg, rgba(139, 0, 0, 0.9) 0%, rgba(44, 24, 16, 0.9) 100%);
+    color: #f5f5dc;
+    padding: 60px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 5px solid #ffd700;
+}
+
+.conversation-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -10%;
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(45deg, #8b0000, #a0001a, #8b0000);
+    transform: skewX(-15deg);
+    box-shadow: 10px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.conversation-hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -10%;
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(-45deg, #8b0000, #a0001a, #8b0000);
+    transform: skewX(15deg);
+    box-shadow: -10px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.conversation-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.conversation-card {
+    border: 2px solid #ffd700;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    background: linear-gradient(135deg, rgba(139, 0, 0, 0.8) 0%, rgba(44, 24, 16, 0.9) 100%);
+    color: #f5f5dc;
+    overflow: hidden;
+}
+
+.conversation-header {
+    background: linear-gradient(45deg, #ffd700, #ffed4e);
+    color: #8b0000;
+    padding: 20px;
+    border-bottom: 3px solid #8b0000;
+}
+
+.messages-container {
+    background: linear-gradient(135deg, rgba(44, 24, 16, 0.3) 0%, rgba(139, 0, 0, 0.1) 100%);
+    border-radius: 12px;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.message-item {
+    display: flex;
+    margin-bottom: 15px;
+}
+
+.message-sent {
+    justify-content: flex-end;
+}
+
+.message-received {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 70%;
+    padding: 15px 20px;
+    border-radius: 20px;
+    word-wrap: break-word;
+    position: relative;
+}
+
+.message-sent .message-bubble {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #8b0000;
+    border-bottom-right-radius: 8px;
+    border: 2px solid #8b0000;
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+}
+
+.message-received .message-bubble {
+    background: linear-gradient(135deg, rgba(139, 0, 0, 0.8), rgba(44, 24, 16, 0.9));
+    color: #f5f5dc;
+    border: 2px solid #ffd700;
+    border-bottom-left-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.message-content {
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.message-meta {
+    font-size: 0.75rem;
+    opacity: 0.8;
+    font-style: italic;
+}
+
+.conversation-footer {
+    background: rgba(255, 215, 0, 0.1);
+    border-top: 2px solid #ffd700;
+    padding: 20px;
+}
+
+.test-zone {
+    background: linear-gradient(45deg, rgba(255, 215, 0, 0.2), rgba(255, 237, 78, 0.1));
+    border: 2px solid #ffd700;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.form-control-theatrical {
+    background: rgba(139, 0, 0, 0.8);
+    border: 2px solid #ffd700;
+    color: #f5f5dc;
+    border-radius: 15px;
+}
+
+.form-control-theatrical:focus {
+    background: rgba(139, 0, 0, 0.9);
+    border-color: #ffd700;
+    color: #f5f5dc;
+    box-shadow: 0 0 0 0.2rem rgba(255, 215, 0, 0.25);
+}
+
+.form-control-theatrical::placeholder {
+    color: rgba(245, 245, 220, 0.6);
+}
+
+.btn-test {
+    background: linear-gradient(45deg, #ffd700, #ffed4e);
+    border: 2px solid #8b0000;
+    color: #8b0000;
+    font-weight: bold;
+    border-radius: 15px;
+}
+
+.btn-test:hover {
+    background: linear-gradient(45deg, #ffed4e, #ffd700);
+    border-color: #8b0000;
+    color: #8b0000;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+}
+
+.empty-messages {
+    text-align: center;
+    padding: 60px 20px;
+    color: #f5f5dc;
+}
+
+.empty-messages i {
+    color: #ffd700;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    animation: iconPulse 2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="conversation-hero">
+    <div class="container conversation-hero-content">
+        <h1 class="display-5 fw-bold mb-3">🎭 Dialogue en Coulisses</h1>
+        <p class="lead">Conversation avec <strong>{{ contact.email }}</strong></p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-10 col-lg-12">
+            <div class="conversation-card">
+                <div class="conversation-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0 fw-bold">
+                            <i class="fas fa-user-circle me-2"></i>
+                            {{ contact.email }}
+                        </h4>
+                        <small>Membre de la troupe</small>
+                    </div>
+                    <div>
+                        <a href="{{ path('messagerie_index') }}" class="btn btn-outline-dark">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            Retour aux coulisses
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0">
+                    <div id="messages-container" class="messages-container p-4 m-3" style="height: 450px; overflow-y: auto;">
+                        {% for message in messages %}
+                            <div class="message-item {% if message.expediteur == app.user %}message-sent{% else %}message-received{% endif %}" data-message-id="{{ message.id }}">
+                                <div class="message-bubble">
+                                    <div class="message-content">
+                                        {{ message.contenu|nl2br }}
+                                    </div>
+                                    <div class="message-meta">
+                                        {{ message.dateEnvoi|date('d/m/Y à H:i') }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="empty-messages" id="no-messages">
+                                <i class="fas fa-theater-masks fa-4x mb-3"></i>
+                                <h5 class="text-warning mb-3">🎭 Premier Acte</h5>
+                                <p class="text-muted">Aucun message pour le moment.<br>Lancez la première réplique de votre dialogue !</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="conversation-footer">
+                    <div class="test-zone">
+                        <h6 class="text-warning mb-3 fw-bold">
+                            <i class="fas fa-flask me-2"></i>🎪 Répétition Générale
+                        </h6>
+                        <div class="d-flex gap-3">
+                            <input 
+                                type="text" 
+                                id="test-message-input" 
+                                class="form-control form-control-theatrical" 
+                                placeholder="Votre réplique de test..." 
+                                maxlength="1000"
+                            >
+                            <button onclick="testDirectEnvoi()" class="btn btn-test px-4">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Action !
+                            </button>
+                        </div>
+                    </div>
+
+                    <script>
+                    function testDirectEnvoi() {
+                        const testInput = document.getElementById('test-message-input');
+                        const message = testInput.value.trim();
+                        
+                        if (!message) {
+                            alert('🎭 Une réplique vide ne peut être jouée !');
+                            return;
+                        }
+                        
+                        console.log('🎪 Début de la représentation avec:', message);
+                        
+                        const startTime = performance.now();
+                        
+                        fetch('{{ path("messagerie_envoyer") }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                destinataire_id: {{ contact.id }},
+                                contenu: message
+                            })
+                        })
+                        .then(response => {
+                            const duration = Math.round(performance.now() - startTime);
+                            console.log('⏱️ Durée de la représentation:', duration + 'ms');
+                            return response.json();
+                        })
+                        .then(data => {
+                            if (data.success) {
+                                testInput.value = '';
+                                
+                                const messagesContainer = document.getElementById('messages-container');
+                                document.getElementById('no-messages')?.remove();
+                                
+                                const messageDiv = document.createElement('div');
+                                messageDiv.className = 'message-item message-sent';
+                                messageDiv.setAttribute('data-message-id', data.message.id);
+                                messageDiv.innerHTML = `
+                                    <div class="message-bubble">
+                                        <div class="message-content">${data.message.contenu.replace(/\n/g, '<br>')}</div>
+                                        <div class="message-meta">${data.message.date}</div>
+                                    </div>
+                                `;
+                                
+                                messagesContainer.appendChild(messageDiv);
+                                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                                
+                                // Toast théâtral
+                                const toast = document.createElement('div');
+                                toast.style.cssText = `
+                                    position: fixed; top: 100px; right: 20px; z-index: 9999;
+                                    background: linear-gradient(45deg, #ffd700, #ffed4e);
+                                    color: #8b0000; padding: 15px 25px; border-radius: 15px;
+                                    border: 2px solid #8b0000; font-weight: bold;
+                                    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+                                `;
+                                toast.innerHTML = '🎭 Réplique envoyée avec brio !';
+                                document.body.appendChild(toast);
+                                setTimeout(() => toast.remove(), 3000);
+                            } else {
+                                alert('Erreur de mise en scène: ' + data.error);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Accident de scène:', error);
+                            alert('Problème technique: ' + error.message);
+                        });
+                    }
+                    
+                    // Permettre l'envoi avec Entrée
+                    document.getElementById('test-message-input').addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter') {
+                            testDirectEnvoi();
+                        }
+                    });
+                    
+                    // Auto-scroll au chargement
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const container = document.getElementById('messages-container');
+                        container.scrollTop = container.scrollHeight;
+                    });
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+class MessagerieOptimisee {
+    constructor() {        
+        this.elements = {
+            form: document.getElementById('message-form'),
+            input: document.getElementById('message-input'),
+            button: document.getElementById('send-button'),
+            container: document.getElementById('messages-container'),
+            destinataireId: document.getElementById('destinataire-id')
+        };
+        
+        console.log('🔍 Éléments trouvés:', {
+            form: !!this.elements.form,
+            input: !!this.elements.input,
+            button: !!this.elements.button,
+            container: !!this.elements.container,
+            destinataireId: !!this.elements.destinataireId
+        });
+        
+        this.lastMessageId = this.getLastMessageId();
+        this.destinataireId = this.elements.destinataireId?.value;
+        
+        console.log('🔍 Variables:', {
+            lastMessageId: this.lastMessageId,
+            destinataireId: this.destinataireId
+        });
+        
+        if (!this.destinataireId) {
+            console.error('ID destinataire manquant');
+            return;
+        }
+        
+        console.log('Initialisation OK');
+        this.init();
+    }
+    
+    init() {
+        this.bindEvents();
+        this.startPolling();
+        this.scrollToBottom();
+    }
+    
+    bindEvents() {
+        this.elements.form.addEventListener('submit', (e) => this.envoyerMessage(e));
+        this.elements.input.addEventListener('input', (e) => this.updateCharCount(e));
+        this.elements.input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                this.elements.form.dispatchEvent(new Event('submit'));
+            }
+        });
+    }
+    
+    async envoyerMessage(e) {
+        e.preventDefault();
+        console.log('📤 Début envoi message...');
+        
+        const contenu = this.elements.input.value.trim();
+        console.log('📝 Contenu:', contenu);
+        
+        if (!contenu) {
+            console.log('Contenu vide');
+            return;
+        }
+        
+        this.toggleSending(true);
+        
+        const payload = {
+            destinataire_id: parseInt(this.destinataireId),
+            contenu: contenu
+        };
+        
+        try {
+            console.log('Envoi fetch...');
+            const response = await fetch('{{ path("messagerie_envoyer") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            console.log('Response status:', response.status);
+            console.log('Response OK:', response.ok);
+            
+            const data = await response.json();
+            console.log('Data reçue:', data);
+            
+            if (data.success) {
+                console.log('Succès!');
+                this.ajouterMessage(data.message, true);
+                this.elements.input.value = '';
+                this.updateCharCount();
+                this.scrollToBottom();
+                this.lastMessageId = Math.max(this.lastMessageId, data.message.id);
+            } else {
+                console.error('Erreur serveur:', data.error);
+                throw new Error(data.error || 'Erreur inconnue');
+            }
+            
+        } catch (error) {
+            console.error('Exception:', error);
+            alert('Erreur: ' + error.message);
+        } finally {
+            console.log('Fin envoi');
+            this.toggleSending(false);
+        }
+    }
+    
+    async checkNewMessages() {
+        try {
+            const response = await fetch(`/messagerie/api/nouveaux/${this.destinataireId}?since_id=${this.lastMessageId}`);
+            const data = await response.json();
+            
+            if (data.success && data.messages.length > 0) {
+                data.messages.forEach(message => {
+                    this.ajouterMessage(message, false);
+                    this.lastMessageId = Math.max(this.lastMessageId, message.id);
+                });
+                this.scrollToBottom();
+            }
+        } catch (error) {
+            console.log('Polling error:', error);
+        }
+    }
+    
+    ajouterMessage(message, estMoi) {
+        document.getElementById('no-messages')?.remove();
+        
+        const div = document.createElement('div');
+        div.className = `message-item mb-3 ${estMoi ? 'message-sent' : 'message-received'}`;
+        div.setAttribute('data-message-id', message.id);
+        div.innerHTML = `
+            <div class="message-bubble">
+                <div class="message-content">${message.contenu.replace(/\n/g, '<br>')}</div>
+                <div class="message-meta">
+                    <small class="text-muted">${message.date}</small>
+                </div>
+            </div>
+        `;
+        
+        this.elements.container.appendChild(div);
+    }
+    
+    toggleSending(sending) {
+        this.elements.button.disabled = sending;
+        this.elements.button.innerHTML = sending ? 
+            '<i class="fas fa-spinner fa-spin"></i>' : 
+            '<i class="fas fa-paper-plane"></i>';
+    }
+    
+    updateCharCount(e = null) {
+        const count = e ? e.target.value.length : 0;
+        const charCountEl = document.getElementById('char-count');
+        if (charCountEl) {
+            charCountEl.textContent = count;
+            charCountEl.className = count > 900 ? 'text-warning' : count > 950 ? 'text-danger' : '';
+        }
+    }
+    
+    getLastMessageId() {
+        const lastMessage = document.querySelector('[data-message-id]:last-child');
+        return lastMessage ? parseInt(lastMessage.dataset.messageId) || 0 : 0;
+    }
+    
+    scrollToBottom() {
+        this.elements.container.scrollTop = this.elements.container.scrollHeight;
+    }
+    
+    startPolling() {
+        this.pollingInterval = setInterval(() => this.checkNewMessages(), 3000);
+        
+        // Nettoyage lors de la fermeture de l'onglet
+        window.addEventListener('beforeunload', () => {
+            clearInterval(this.pollingInterval);
+        });
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => new MessagerieOptimisee(), 100);
+    });
+} else {
+    setTimeout(() => new MessagerieOptimisee(), 100);
+}
+</script>
+{% endblock %}

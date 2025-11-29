@@ -1,0 +1,224 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}💬 Messagerie - ThéâtrePage{% endblock %}
+
+{% block stylesheets %}
+<style>
+.messagerie-hero {
+    background: linear-gradient(135deg, rgba(139, 0, 0, 0.9) 0%, rgba(44, 24, 16, 0.9) 100%);
+    color: #f5f5dc;
+    padding: 80px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 5px solid #ffd700;
+}
+
+.messagerie-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -10%;
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(45deg, #8b0000, #a0001a, #8b0000);
+    transform: skewX(-15deg);
+    box-shadow: 10px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.messagerie-hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -10%;
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(-45deg, #8b0000, #a0001a, #8b0000);
+    transform: skewX(15deg);
+    box-shadow: -10px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.messagerie-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.messagerie-card {
+    border: 2px solid #ffd700;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    background: linear-gradient(135deg, rgba(139, 0, 0, 0.8) 0%, rgba(44, 24, 16, 0.9) 100%);
+    transition: all 0.3s ease;
+    color: #f5f5dc;
+    position: relative;
+    overflow: hidden;
+}
+
+.messagerie-card::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+    border-radius: 15px;
+    z-index: -1;
+    animation: borderGlow 3s ease-in-out infinite alternate;
+}
+
+.conversation-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.conversation-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 25px 50px rgba(255, 215, 0, 0.4) !important;
+}
+
+.conversation-card.unread {
+    border-left: 5px solid #ffd700 !important;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(139, 0, 0, 0.8) 100%);
+}
+
+.avatar-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background: linear-gradient(45deg, #ffd700, #ffed4e);
+    color: #8b0000;
+    border: 3px solid #8b0000;
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+}
+
+.messagerie-empty-state {
+    background: rgba(255, 215, 0, 0.1);
+    border: 2px solid #ffd700;
+    border-radius: 20px;
+    padding: 80px 40px;
+    text-align: center;
+}
+
+.messagerie-icon-large {
+    color: #ffd700;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    animation: iconPulse 2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.messagerie-badge {
+    background: linear-gradient(45deg, #ffd700, #ffed4e) !important;
+    color: #8b0000 !important;
+    font-weight: bold;
+    border: 1px solid #8b0000;
+}
+
+.messagerie-btn-primary {
+    background: linear-gradient(45deg, #8b0000, #dc143c);
+    border: 2px solid #ffd700;
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.messagerie-btn-primary:hover {
+    background: linear-gradient(45deg, #dc143c, #8b0000);
+    border-color: #ffd700;
+    color: #ffd700;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+}
+
+.text-warning-custom {
+    color: #ffd700 !important;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="messagerie-hero">
+    <div class="container messagerie-hero-content">
+        <h1 class="display-4 fw-bold mb-4">💬 Coulisses & Correspondances</h1>
+        <p class="lead">Échangez avec les membres de votre troupe théâtrale</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="messagerie-card">
+        <div class="card-header text-center" style="background: linear-gradient(45deg, #ffd700, #ffed4e); color: #8b0000;">
+            <h2 class="mb-0 fw-bold">
+                <i class="fas fa-comments me-2"></i>
+                Vos Conversations
+            </h2>
+        </div>
+        <div class="card-body p-4">
+            {% if contacts is empty %}
+                <div class="messagerie-empty-state">
+                    <i class="fas fa-theater-masks fa-5x messagerie-icon-large mb-4"></i>
+                    <h3 class="text-warning-custom mb-3 fw-bold">🎭 Silence en coulisses</h3>
+                    <p class="lead text-muted mb-4">
+                        Vous n'avez pas encore de conversations.<br>
+                        Contactez vos compagnons de troupe depuis les covoiturages pour briser la glace !
+                    </p>
+                    <a href="{{ path('planning') }}" class="btn messagerie-btn-primary btn-lg">
+                        <i class="fas fa-car me-2"></i>
+                        Voir les Plannings
+                    </a>
+                </div>
+            {% else %}
+                <div class="row">
+                    {% for contact in contacts %}
+                        <div class="col-lg-6 col-xl-4 mb-4">
+                            <div class="conversation-card h-100 {% if contact.messages_non_lus > 0 %}unread{% endif %}">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="avatar-circle me-3">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h5 class="mb-1 fw-bold text-warning-custom">
+                                                {{ contact.contact_email }}
+                                            </h5>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>
+                                                {{ contact.derniere_date|date('d/m/Y à H:i') }}
+                                            </small>
+                                        </div>
+                                        {% if contact.messages_non_lus > 0 %}
+                                            <div class="messagerie-badge rounded-pill px-3 py-1">
+                                                {{ contact.messages_non_lus }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <a href="{{ path('messagerie_conversation', {'id': contact.contact_id}) }}" 
+                                           class="btn {% if contact.messages_non_lus > 0 %}messagerie-btn-primary{% else %}btn-outline-warning{% endif %}">
+                                            <i class="fas fa-comment me-2"></i>
+                                            {% if contact.messages_non_lus > 0 %}
+                                                🎪 Nouveau message !
+                                            {% else %}
+                                                Ouvrir la conversation
+                                            {% endif %}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

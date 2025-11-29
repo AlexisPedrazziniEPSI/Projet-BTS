@@ -1,0 +1,317 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}🚗 Covoiturages - ThéâtrePage{% endblock %}
+
+{% block body %}
+    {% if not app.user %}
+        <div class="hero-section">
+            <div class="container hero-content">
+                <h1 class="display-4 fw-bold mb-4">🔒 Réservé aux Membres</h1>
+                <p class="lead mb-5">Connectez-vous pour accéder aux covoiturages</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{{ path('login') }}" class="btn btn-light btn-lg">🎪 Se connecter</a>
+                    <a href="{{ path('create_account') }}" class="btn btn-outline-light btn-lg">🎭 S'inscrire</a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="hero-section">
+            <div class="container hero-content">
+                <h1 class="display-4 fw-bold mb-4">🚗 Voyages en Troupe</h1>
+                <p class="lead">Organisez vos déplacements comme une vraie compagnie théâtrale</p>
+            </div>
+        </div>
+
+        <div class="container py-5">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="alert alert-info d-flex align-items-center" role="alert" style="background: rgba(255, 215, 0, 0.2); border-color: #ffd700; color: #f5f5dc;">
+                        <i class="fas fa-info-circle me-3 fa-2x text-warning"></i>
+                        <div>
+                            <strong>🎭 Esprit de troupe :</strong> Voyagez ensemble vers vos représentations ! 
+                            Créez ou rejoignez des covoiturages pour partager la route et les moments complices.
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5 class="mb-3 text-warning">
+                                <i class="fas fa-filter me-2"></i>Mode de Transport
+                            </h5>
+                            <select id="mode_transport" class="form-select" style="background: rgba(139, 0, 0, 0.8); border-color: #ffd700; color: #f5f5dc;">
+                                <option value="tous">🚗 Tous les modes</option>
+                                <option value="vehicule">🚙 Véhicule</option>
+                                <option value="pied">🚶 À pied</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="mb-3 text-warning">
+                                <i class="fas fa-tags me-2"></i>Filtrer par étiquette
+                            </h5>
+                            <div id="tags-container" class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-warning btn-sm tag-filter active" data-tag="all">
+                                    <i class="fas fa-globe me-1"></i>Tous
+                                </button>
+                                {% for tag in tags|default([]) %}
+                                    <button type="button" class="btn btn-outline-warning btn-sm tag-filter" data-tag="{{ tag }}">
+                                        <i class="fas fa-tag me-1"></i>{{ tag }}
+                                    </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0 text-warning">
+                            <i class="fas fa-list me-2"></i>Voyages Disponibles
+                            <span id="offres-count" class="badge bg-warning text-dark ms-2">
+                                {{ offresCovoiturage is defined ? offresCovoiturage|length : 0 }}
+                            </span>
+                        </h3>
+                        <a href="{{ path('planning_offre_covoiturage_creer', {'id': planningId}) }}" class="btn btn-success btn-lg">
+                            <i class="fas fa-plus me-2"></i>Proposer un Voyage
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="offres-container" class="row">
+                {% if offresCovoiturage is defined and offresCovoiturage|length > 0 %}
+                    {% for offre in offresCovoiturage %}
+                        <div class="col-lg-4 col-md-6 col-sm-12 mb-4 offre-container">
+                            <div class="card offre-card h-100 spotlight" 
+                                 data-mode="{{ offre.vehicule == 'a pied' ? 'pied' : 'vehicule' }}" 
+                                 data-tags="{% for tag in offre.tags %}{{ tag.nom }}{% if not loop.last %},{% endif %}{% endfor %}">
+
+                                <div class="card-header text-center {{ offre.vehicule == 'a pied' ? 'bg-success' : 'bg-primary' }} text-white">
+                                    <h5 class="card-title mb-0 fw-bold">
+                                        {% if offre.vehicule == 'a pied' %}
+                                            <i class="fas fa-walking me-2"></i>🚶 Balade en Troupe
+                                        {% else %}
+                                            <i class="fas fa-car me-2"></i>🚗 Voyage en Carrosse
+                                        {% endif %}
+                                    </h5>
+                                </div>
+
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <h6 class="text-warning mb-2">
+                                            <i class="fas fa-map-marker-alt me-2"></i>Point de Rendez-vous
+                                        </h6>
+                                        <p class="mb-0 fw-bold">{{ offre.lieuDeRendezVous }}</p>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <h6 class="text-warning mb-1">
+                                                <i class="fas fa-users me-1"></i>Places
+                                            </h6>
+                                            <span class="badge bg-primary fs-6">{{ offre.nombreDePlaces }}</span>
+                                        </div>
+                                        <div class="col-6">
+                                            <h6 class="text-warning mb-1">
+                                                <i class="fas fa-euro-sign me-1"></i>Participation
+                                            </h6>
+                                            <span class="badge bg-success fs-6">{{ offre.prix }} €</span>
+                                        </div>
+                                    </div>
+
+                                    {% if offre.vehicule != 'a pied' %}
+                                        <div class="mb-3">
+                                            <h6 class="text-warning mb-2">
+                                                <i class="fas fa-car me-2"></i>Carrosse
+                                            </h6>
+                                            <p class="mb-0">{{ offre.vehicule }}</p>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if offre.tags|length > 0 %}
+                                        <div class="mb-3">
+                                            <h6 class="text-warning mb-2">
+                                                <i class="fas fa-tags me-2"></i>Étiquettes
+                                            </h6>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                {% for tag in offre.tags %}
+                                                    <span class="badge bg-secondary">{{ tag.nom }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="card-footer" style="background: rgba(255, 215, 0, 0.1);">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-user me-1"></i>Organisé par {{ offre.userID.email }}
+                                        </small>
+                                    </div>
+                                    <div class="d-grid gap-2">
+                                        <a href="{{ path('planning_offre_covoiturage_id', {'id': planningId, 'offreId': offre.id}) }}" class="btn btn-outline-warning btn-sm">
+                                            <i class="fas fa-eye me-1"></i>Voir les détails
+                                        </a>
+                                        <a href="{{ path('messagerie_conversation', {'id': offre.userID.id}) }}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-envelope me-1"></i>Contacter
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12">
+                        <div class="card text-center py-5">
+                            <div class="card-body">
+                                <i class="fas fa-car fa-4x text-warning mb-4"></i>
+                                <h4 class="fw-bold mb-3">🚗 Aucun voyage organisé</h4>
+                                <p class="mb-4">Soyez le premier à proposer un covoiturage pour ce spectacle !</p>
+                                <a href="{{ path('planning_offre_covoiturage_creer', {'id': planningId}) }}" class="btn btn-success btn-lg">
+                                    <i class="fas fa-plus me-2"></i>Organiser le premier voyage
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div id="no-results-message" class="card text-center py-4" style="display: none;">
+                <div class="card-body">
+                    <i class="fas fa-search fa-2x text-warning mb-3"></i>
+                    <h5>🔍 Aucun voyage trouvé</h5>
+                    <p class="mb-0">Modifiez vos filtres ou proposez un nouveau voyage.</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{{ path('planning_id', {'id': planningId}) }}" class="btn btn-outline-warning btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>Retour au Spectacle
+                </a>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const modeTransport = document.getElementById('mode_transport');
+                const offresContainer = document.getElementById('offres-container');
+                const tagFilters = document.querySelectorAll('.tag-filter');
+                const offresCount = document.getElementById('offres-count');
+                const noResultsMessage = document.getElementById('no-results-message');
+
+                let activeTag = 'all';
+                let activeMode = 'tous';
+
+                function filterOffres() {
+                    const offreContainers = document.querySelectorAll('.offre-container');
+                    let visibleCount = 0;
+
+                    offreContainers.forEach(container => {
+                        const card = container.querySelector('.offre-card');
+                        const cardMode = card.getAttribute('data-mode');
+                        const cardTagsStr = card.getAttribute('data-tags');
+                        const cardTags = cardTagsStr ? cardTagsStr.split(',').map(tag => tag.trim()) : [];
+
+                        const modeMatch = activeMode === 'tous' || cardMode === activeMode;
+                        const tagMatch = activeTag === 'all' || cardTags.includes(activeTag);
+
+                        if (modeMatch && tagMatch) {
+                            container.style.display = 'block';
+                            visibleCount++;
+                        } else {
+                            container.style.display = 'none';
+                        }
+                    });
+
+                    offresCount.textContent = visibleCount;
+
+                    if (visibleCount === 0 && offreContainers.length > 0) {
+                        noResultsMessage.style.display = 'block';
+                        offresContainer.style.display = 'none';
+                    } else {
+                        noResultsMessage.style.display = 'none';
+                        offresContainer.style.display = 'flex';
+                    }
+                }
+
+                if (modeTransport) {
+                    modeTransport.addEventListener('change', function() {
+                        activeMode = this.value;
+                        filterOffres();
+                    });
+                }
+
+                tagFilters.forEach(tag => {
+                    tag.addEventListener('click', function() {
+                        activeTag = this.getAttribute('data-tag');
+
+                        tagFilters.forEach(t => {
+                            t.classList.remove('active');
+                            t.classList.remove('btn-warning');
+                            t.classList.add('btn-outline-warning');
+                        });
+                        
+                        this.classList.add('active');
+                        this.classList.remove('btn-outline-warning');
+                        this.classList.add('btn-warning');
+
+                        filterOffres();
+                    });
+                });
+
+                filterOffres();
+            });
+        </script>
+        
+        <style>
+            #offres-container {
+                display: flex !important;
+                flex-wrap: wrap;
+                gap: 1.5rem;
+                min-height: 200px;
+            }
+            
+            .offre-container {
+                flex: 0 0 calc(33.333% - 1rem);
+                max-width: calc(33.333% - 1rem);
+            }
+            
+            /* Responsive */
+            @media (max-width: 991.98px) {
+                .offre-container {
+                    flex: 0 0 calc(50% - 0.75rem);
+                    max-width: calc(50% - 0.75rem);
+                }
+            }
+            
+            @media (max-width: 767.98px) {
+                .offre-container {
+                    flex: 0 0 100%;
+                    max-width: 100%;
+                }
+            }
+            
+            .offre-card {
+                transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+                width: 100%;
+            }
+            
+            .offre-card:hover {
+                transform: translateY(-8px) scale(1.02);
+                box-shadow: 0 25px 50px rgba(255, 215, 0, 0.3) !important;
+            }
+            
+            .tag-filter {
+                transition: all 0.3s ease-in-out;
+                cursor: pointer;
+            }
+            
+            .tag-filter:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+            }
+            
+            .form-select:focus {
+                border-color: #ffd700;
+                box-shadow: 0 0 0 0.2rem rgba(255, 215, 0, 0.25);
+            }
+        </style>
+    {% endif %}
+{% endblock %}

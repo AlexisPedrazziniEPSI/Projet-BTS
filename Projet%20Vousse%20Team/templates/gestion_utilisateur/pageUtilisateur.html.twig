@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Utilisateurs{% endblock %}
+
+{% block body %}
+    {% if app.user %}
+
+        {% set affichageCivilite = '' %}
+        {% if thisUserData.Civiliter == 0 %}
+            {% set affichageCivilite = 'Monsieur' %}
+        {% elseif thisUserData.Civiliter == 1 %}
+            {% set affichageCivilite = 'Madame' %}
+        {% endif %}
+
+    <div class="d-flex justify-content-center align-items-center min-vh-100">
+        <div class="card shadow-lg border-0 rounded-4" style="max-width: 600px; width: 100%;">
+            <div class="card-body text-center p-4">
+
+                <h1 class="card-title mb-4 fw-bold text-primary">Bienvenue sur votre profil</h1>
+
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item py-3">
+                        <p class="card-text text-dark fs-5">
+                            <i class="fas fa-user text-secondary"></i>
+                            <strong>Nom :</strong> {{ thisUserData.Nom }}
+                        </p>
+                    </li>
+                    <li class="list-group-item py-3">
+                        <p class="card-text text-dark fs-5">
+                            <i class="fas fa-user text-secondary"></i>
+                            <strong>Prénom :</strong> {{ thisUserData.Prenom }}
+                        </p>
+                    </li>
+                    <li class="list-group-item py-3">
+                        <p class="card-text text-dark fs-5">
+                            <i class="fas fa-user text-secondary"></i>
+                            <strong>Âge :</strong> {{ thisUserData.Age }}
+                        </p>
+                    </li>
+                    <li class="list-group-item py-3">
+                        <p class="card-text text-dark fs-5">
+                            <i class="fas fa-envelope text-secondary"></i>
+                            <strong>Email :</strong> {{ app.user.userIdentifier }}
+                        </p>
+                    </li>
+                    <li class="list-group-item py-3">
+                        <p class="card-text text-dark fs-5">
+                            <i class="fas fa-user text-secondary" id="civiliter"></i>
+                            <strong>Pseudo :</strong> {{ thisUserData.pseudo }}
+                        </p>
+                    </li>
+                    <li class="list-group-item py-3">
+                        <p class="card-text text-dark fs-5">
+                            <i class="fas fa-user text-secondary"></i>
+                            <strong>Civilité :</strong> {{ affichageCivilite }}
+                        </p>
+                    </li>
+                </ul>
+                <div class="d-grid gap-3 mt-4">
+                    <a href="{{ path('editInfoUtilisateur') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-edit"></i> Modifier mon profil
+                    </a>
+                </div>
+                <div class="d-grid gap-3 mt-4">
+                    <a class="btn btn-danger" href="{{ path('deleteUser') }}" id="deleteUser">
+                        <i class="fas fa-sign-out-alt"></i> Supprimer mon compte
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+{% endblock %}

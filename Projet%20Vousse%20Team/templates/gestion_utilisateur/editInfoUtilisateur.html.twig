@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Utilisateurs{% endblock %}
+
+{% block body %}
+{% if app.user %}
+<div class="d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow-lg border-0 rounded-4" style="max-width: 600px; width: 100%;">
+        <div class="card-body text-center p-4">
+            <h1 class="card-title mb-4 fw-bold text-primary">Bienvenue sur l'édition de votre profil</h1>
+            {# liste des infos utilisateur #}
+            {{ form_start(form) }}
+            <div class="mb-3">
+                {{ form_label(form.Nom, 'Nom', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.Nom, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="mb-3">
+                {{ form_label(form.Prenom, 'Prénom', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.Prenom, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="mb-3">
+                {{ form_label(form.Age, 'Âge', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.Age, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="mb-3">
+                {{ form_label(form.Pseudo, 'Pseudo', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.Pseudo, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="mb-3">
+                {{ form_label(form.civiliter, 'Civilité', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.civiliter, {'attr': {'class': 'form-control'}}) }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            {{ form_end(form) }}
+        </div>
+        <script>
+            let age = document.getElementById('info_utilisateur_Age')
+            if (age) {
+                age.addEventListener('input', function () {
+                    if (age.value < 18) {
+                        age.setCustomValidity('Vous devez être majeur pour vous inscrire')
+                    } else {
+                        age.setCustomValidity('')
+                    }
+                })
+            }
+        </script>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}🎭 Accueil - Théâtre Francis Vousse{% endblock %}
+
+{% block body %}
+{% if not app.user %}
+    <div class="hero-section">
+        <div class="container hero-content">
+            <div class="spotlight">
+                <img src="https://files.catbox.moe/vusdvi.svg" alt="Francis Vousse" class="hero-logo">
+            </div>
+            <h1 class="display-3 fw-bold mb-4">🎭 Bienvenue sur le Théâtre Francis Vousse</h1>
+            <p class="lead mb-5">La scène virtuelle de Francis Vousse - Où chaque planning devient un spectacle</p>
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="{{ path('login') }}" class="btn btn-light btn-lg px-5">
+                    🎪 Entrer en scène
+                </a>
+                <a href="{{ path('create_account') }}" class="btn btn-outline-light btn-lg px-5">
+                    🎭 Rejoindre la troupe
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="features-section">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-12">
+                    <h2 class="display-5 fw-bold mb-4">🎪 Les Actes de notre Spectacle</h2>
+                    <p class="lead opacity-75">Découvrez les trois actes principaux du site !</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">🎬 Acte I - Les Plannings</h4>
+                        <p class="text-muted">Organisez vos représentations avec la précision d'un metteur en scène. Chaque événement trouve sa place sur la scène.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">🚗 Acte II - Le Covoiturage</h4>
+                        <p class="text-muted">Voyagez ensemble vers vos destinations comme une troupe unie. Partagez la route et les moments complices.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">💬 Acte III - La Messagerie</h4>
+                        <p class="text-muted">Communiquez dans les coulisses avec vos partenaires. Chaque message tisse les liens de votre communauté.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="hero-section">
+        <div class="container hero-content">
+            <div class="spotlight">
+                <img src="https://files.catbox.moe/vusdvi.svg" alt="Francis Vousse" class="hero-logo">
+            </div>
+            <h1 class="display-4 fw-bold mb-4">Bienvenue, {{ app.user.userIdentifier }} !</h1>
+            <p class="lead mb-5">La scène vous attend - Quel acte souhaitez-vous jouer aujourd'hui ?</p>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card h-100 text-center feature-card">
+                    <div class="card-body">
+                        <div class="feature-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">🎬 Mes Représentations</h4>
+                        <p class="text-muted mb-4">Consultez le programme de vos prochains spectacles et événements</p>
+                        <a href="{{ path('planning') }}" class="btn btn-primary btn-lg">
+                            🎪 Voir le programme
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card h-100 text-center feature-card">
+                    <div class="card-body">
+                        <div class="feature-icon">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">🚗 Voyages en Troupe</h4>
+                        <p class="text-muted mb-4">Organisez vos déplacements comme une vraie compagnie théâtrale</p>
+                        <a href="{{ path('planning') }}" class="btn btn-success btn-lg">
+                            🎭 Rejoindre un voyage
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card h-100 text-center feature-card">
+                    <div class="card-body">
+                        <div class="feature-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">💬 Coulisses</h4>
+                        <p class="text-muted mb-4">Échangez avec les autres membres de votre troupe</p>
+                        <a href="{{ path('messagerie_index') }}" class="btn btn-info btn-lg">
+                            🎪 Entrer en coulisses
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

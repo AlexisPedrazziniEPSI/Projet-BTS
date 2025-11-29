@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Création d'une offre de co-voiturage / co-piétonnage{% endblock %}
+
+{% block body %}
+    {% if app.user %}
+        <div class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white">
+                            <h2 class="mb-0">Créer une offre de transport</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="initial-message" class="alert alert-info mb-4">
+                                <i class="fas fa-info-circle"></i> Veuillez sélectionner un mode de transport pour afficher le formulaire.
+                            </div>
+
+                            <div id="form-instructions" class="alert alert-info mb-4" style="display: none;">
+                                <i class="fas fa-info-circle"></i> Veuillez remplir tous les champs du formulaire pour créer votre offre de transport.
+                            </div>
+
+                            {{ form_start(form, {'attr': {'id': 'covoiturage-form', 'novalidate': 'novalidate'}}) }}
+
+                            <div class="mb-4">
+                                <label for="mode_transport" class="form-label fw-bold">Mode de transport</label>
+                                <select id="mode_transport" class="form-select form-select-lg mb-3">
+                                    <option value="" selected>Sélectionner un mode de transport</option>
+                                    <option value="vehicule">Véhicule</option>
+                                    <option value="pied">À pied</option>
+                                </select>
+                            </div>
+
+                            <div id="form-fields" style="display: none;">
+                                <div class="mb-3">
+                                    {{ form_label(form.lieuDeRendezVous, 'Lieu de rendez-vous', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                    {{ form_widget(form.lieuDeRendezVous, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Parking du théâtre'}}) }}
+                                    {{ form_errors(form.lieuDeRendezVous) }}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form_label(form.nombreDePlaces, 'Nombre de places disponibles', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                    {{ form_widget(form.nombreDePlaces, {'attr': {'class': 'form-control', 'min': '1'}}) }}
+                                    {{ form_errors(form.nombreDePlaces) }}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form_label(form.prix, 'Prix par personne (€)', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                    {{ form_widget(form.prix, {'attr': {'class': 'form-control', 'min': '0', 'step': '0.01'}}) }}
+                                    {{ form_errors(form.prix) }}
+                                </div>
+
+                                <div id="vehicule-section" class="mb-3">
+                                    {{ form_label(form.vehicule, 'Description du véhicule', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                    {{ form_widget(form.vehicule, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Renault Clio, 5 portes'}}) }}
+                                    {{ form_errors(form.vehicule) }}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form_label(form.tags, 'Tags', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                    {{ form_widget(form.tags, {'attr': {'class': 'form-select', 'multiple': 'multiple', 'style': 'height: 100px;'}}) }}
+                                    {{ form_errors(form.tags) }}
+                                </div>
+
+                                <div class="d-grid gap-2 mt-4">
+                                    {{ form_widget(form.submit, {'attr': {'class': 'btn btn-success btn-lg'}}) }}
+                                </div>
+                            </div>
+
+                            <div style="display: none;">
+                                {{ form_row(form.id_Plannification) }}
+                                {{ form_row(form.userID) }}
+                                {{ form_row(form.passagers) }}
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const formFields = document.getElementById('form-fields');
+            const vehiculeSection = document.getElementById('vehicule-section');
+            const vehiculeField = document.querySelector('#{{ form.vehicule.vars.id }}');
+            const initialMessage = document.getElementById('initial-message');
+            const formInstructions = document.getElementById('form-instructions');
+            const submitButton = document.querySelector('button[type="submit"]');
+            const modeTransportSelect = document.getElementById('mode_transport');
+            function updateFormDisplay() {
+                const selectedMode = modeTransportSelect.value;
+
+                if (selectedMode === '') {
+                    formFields.style.display = 'none';
+                    initialMessage.style.display = 'block';
+                    formInstructions.style.display = 'none';
+                } else {
+                    formFields.style.display = 'block';
+                    initialMessage.style.display = 'none';
+                    formInstructions.style.display = 'block';
+
+                    if (selectedMode === 'pied') {
+                        vehiculeSection.style.display = 'none';
+                        if (vehiculeField) {
+                            vehiculeField.value = 'a pied';
+                        }
+                    } else if (selectedMode === 'vehicule') {
+                        vehiculeSection.style.display = 'block';
+                        if (vehiculeField && vehiculeField.value === 'a pied') {
+                            vehiculeField.value = '';
+                        }
+                    }
+                }
+            }
+
+            document.getElementById("mode_transport").addEventListener("change", e => {
+                updateFormDisplay();
+            })
+        </script>
+    {% else %}
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> Vous devez être connecté pour créer une offre de co-voiturage ou co-piétonnage. 
+            <div class="mt-2">
+                <a href="{{ path('login') }}" class="btn btn-primary btn-sm">Se connecter</a> 
+                <a href="{{ path('create_account') }}" class="btn btn-outline-primary btn-sm">Créer un compte</a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
